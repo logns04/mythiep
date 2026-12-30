@@ -926,33 +926,41 @@ function syncMusicUI() {
     musicToggleBtn.textContent = isMusicPlaying ? '🔊 Tắt nhạc' : '🔇 Bật nhạc';
 }
 
-function playMusicOnOpen() {
+async function playMusicOnOpen() {
     if (!bgMusic) return;
-    bgMusic.volume = 0.20;
-    // bgMusic.currentTime = 0; // Bắt đầu từ đầu mỗi lần mở thư (bỏ dòng này nếu muốn nghe tiếp)
-    const promise = bgMusic.play();
-    if (promise && typeof promise.then === 'function') {
-        promise.then(() => {
-            isMusicPlaying = true;
-            syncMusicUI();
-        }).catch(() => {
-            isMusicPlaying = false;
-            syncMusicUI();
-        });
+
+    bgMusic.volume = 0.2;
+
+    try {
+        await bgMusic.play();
+        isMusicPlaying = true;
+        syncMusicUI();
+    } catch (error) {
+        console.warn("Không thể tự phát nhạc:", error);
+        isMusicPlaying = false;
+        syncMusicUI();
     }
 }
 
-function toggleMusic() {
+async function toggleMusic() {
     if (!bgMusic) return;
-    if (isMusicPlaying) {
-        bgMusic.pause();
+
+    try {
+        if (isMusicPlaying) {
+            bgMusic.pause();
+            isMusicPlaying = false;
+        } else {
+            bgMusic.volume = 0.2;
+            await bgMusic.play();
+            isMusicPlaying = true;
+        }
+
+        syncMusicUI();
+    } catch (error) {
+        console.error("Lỗi phát nhạc:", error);
         isMusicPlaying = false;
         syncMusicUI();
-    } else {
-        bgMusic.play().then(() => {
-            isMusicPlaying = true;
-            syncMusicUI();
-        }).catch(() => {});
+        alert("Không thể phát nhạc. Vui lòng kiểm tra kết nối hoặc thử nhấn lại nút Bật nhạc.");
     }
 }
         function openEnvelope() {
